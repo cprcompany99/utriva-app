@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UTRIVA — Your Journey to a Healthier Life</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#5F7A61" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --sage: #5F7A61;
+      --sage-dark: #455B47;
+      --sage-soft: #E6EFE6;
+      --cream: #F7F5EF;
+      --white: #FFFFFF;
+      --text: #1F2A21;
+      --muted: #5C6B5E;
+      --border: #DCE4DC;
+      --accent: #C98A5B;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    .container { max-width: 540px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(31,42,33,0.04);
+    }
+    .btn {
+      background: var(--sage);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.secondary { background: var(--sage-soft); color: var(--sage-dark); }
+    .btn.outline { background: transparent; border: 1px solid var(--sage); color: var(--sage-dark); }
+    .btn.small { padding: 7px 11px; font-size: 13px; border-radius: 10px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      background: #FCFBF8;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pill {
+      display: inline-block;
+      background: var(--sage-soft);
+      color: var(--sage-dark);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .splash {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      background: linear-gradient(180deg, var(--sage-soft) 0%, var(--cream) 70%);
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 20;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      font-size: 11px; font-weight: 600; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-btn.active { color: var(--sage-dark); }
+    .progress-bar {
+      height: 10px; background: var(--sage-soft); border-radius: 999px; overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--sage); transition: width .25s; }
+    .check-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 0; border-bottom: 1px solid #EEF2EE; font-size: 14px;
+    }
+    .check-row:last-child { border-bottom: none; }
+    .check-row input { width: auto; margin: 0; }
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: var(--sage-dark); color: #fff; padding: 10px 16px;
+      border-radius: 12px; font-size: 13px; z-index: 50; display: none;
+    }
+    .hidden { display: none !important; }
+    .badge { padding: 8px 10px; border-radius: 12px; background: var(--sage-soft); font-size: 12px; text-align: center; }
+    .badge.done { background: var(--sage); color: #fff; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- SPLASH SCREEN -->
+  <section id="view-splash" class="splash">
+    <div style="width:78px;height:78px;border-radius:24px;background:var(--sage);display:grid;place-items:center;margin-bottom:12px;">
+      <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="24" fill="#F7F5EF"/>
+        <path d="M32 18c-8 10-10 18-4 26 3 4 7 6 10 6s7-2 10-6c6-8 4-16-4-26-3 4-6 6-8 6s-5-2-8-6z" fill="#5F7A61"/>
+      </svg>
+    </div>
+    <h1 style="margin:0;font-size:32px;letter-spacing:1px;color:var(--sage-dark);">UTRIVA</h1>
+    <p style="margin:6px 0 18px;color:var(--muted);font-size:15px;">Your Journey to a Healthier Life</p>
+
+    <!-- Ilustrasi perempuan berhijab sopan & longgar -->
+    <svg width="170" height="170" viewBox="0 0 180 180" style="margin-bottom:20px;">
+      <circle cx="90" cy="90" r="78" fill="#E6EFE6"/>
+      <path d="M55 155c4-32 16-46 35-46s31 14 35 46z" fill="#5F7A61"/>
+      <path d="M62 72c0-20 12-34 28-34s28 14 28 34c0 24-12 42-28 42s-28-18-28-42z" fill="#FFFFFF" stroke="#5F7A61" stroke-width="3"/>
+      <ellipse cx="90" cy="76" rx="16" ry="19" fill="#F3D5C1"/>
+      <path d="M74 75c4 10 28 10 32 0v14c-8 10-24 10-32 0z" fill="#FFFFFF" stroke="#5F7A61" stroke-width="2.5"/>
+      <circle cx="84" cy="74" r="2" fill="#1F2A21"/>
+      <circle cx="96" cy="74" r="2" fill="#1F2A21"/>
+      <path d="M86 82q4 4 8 0" stroke="#1F2A21" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+
+    <button class="btn" style="width:100%;max-width:300px;padding:14px;" onclick="showAuth('login')">Mulai Perjalanan</button>
+    <button class="btn secondary" style="width:100%;max-width:300px;margin-top:10px;" onclick="openConfigModal()">Pengaturan Koneksi Supabase</button>
+  </section>
+
+  <!-- AUTH -->
+  <section id="view-auth" class="container hidden">
+    <div class="card" style="margin-top:24px;">
+      <span class="pill">Akses Khusus Undangan Admin</span>
+      <h2 style="margin:10px 0 6px;">Masuk ke UTRIVA</h2>
+      <p style="color:var(--muted);font-size:13px;margin-top:0;">Pendaftaran umum ditutup. Gunakan akun yang telah diundang atau didaftarkan administrator.</p>
+
+      <div id="auth-login-box">
+        <label>Email</label><input id="login-email" type="email" placeholder="nama@email.com" />
+        <label>Kata Sandi</label><input id="login-password" type="password" placeholder="••••••••" />
+        <button class="btn" style="width:100%;" onclick="handleLogin()">Masuk</button>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;">
+          <a href="#" onclick="switchAuth('reset');return false;" style="color:var(--sage-dark);">Lupa kata sandi?</a>
+          <a href="#" onclick="switchAuth('invite-info');return false;" style="color:var(--muted);">Info undangan</a>
+        </div>
+      </div>
+
+      <div id="auth-reset-box" class="hidden">
+        <label>Email Terdaftar</label><input id="reset-email" type="email" placeholder="nama@email.com" />
+        <button class="btn" style="width:100%;" onclick="handleResetPassword()">Kirim Link Pemulihan</button>
+        <button class="btn secondary" style="width:100%;margin-top:8px;" onclick="switchAuth('login')">Kembali ke Login</button>
+      </div>
+
+      <div id="auth-invite-box" class="hidden">
+        <p style="font-size:14px;line-height:1.5;">Akun baru dibuat oleh administrator melalui panel admin atau Supabase Auth. Setelah menerima undangan/akun, silakan login dengan email dan kata sandi Anda.</p>
+        <button class="btn secondary" style="width:100%;" onclick="switchAuth('login')">Kembali ke Login</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <main id="view-app" class="container hidden">
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard">
+      <div class="card" style="background:linear-gradient(135deg,var(--sage),var(--sage-dark));color:#fff;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:12px;opacity:.9;">Hari ke-<span id="dash-day">1</span> dari 30</div>
+            <h2 id="dash-greeting" style="margin:4px 0;">Assalamu'alaikum</h2>
+          </div>
+          <span class="pill" style="background:rgba(255,255,255,.2);color:#fff;" id="dash-role-pill">USER</span>
+        </div>
+        <p id="dash-quote" style="font-size:13px;opacity:.95;margin:8px 0 12px;"></p>
+        <div class="progress-bar"><div id="dash-progress-bar" class="progress-fill" style="background:#fff;width:3%;"></div></div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="card" style="margin:0;text-align:center;">
+          <div style="font-size:11px;color:var(--muted);">Berat Terakhir</div>
+          <div id="dash-weight" style="font-size:18px;font-weight:700;">-</div>
+        </div>
+        <div class="card" style="margin:0;text-align:center;">
+          <div style="font-size:11px;color:var(--muted);">Target</div>
+          <div id="dash-target" style="font-size:18px;font-weight:700;">-</div>
+        </div>
+        <div class="card" style="margin:0;text-align:center;">
+          <div style="font-size:11px;color:var(--muted);">Perubahan</div>
+          <div id="dash-delta" style="font-size:18px;font-weight:700;">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>Target Minum Air Hari Ini</strong>
+          <span id="dash-water-text" class="pill">0 / 2000 ml</span>
+        </div>
+        <div class="progress-bar" style="margin:10px 0;"><div id="dash-water-bar" class="progress-fill" style="width:0%;"></div></div>
+        <div class="grid-3">
+          <button class="btn secondary small" onclick="addWater(100)">+ 100 ml</button>
+          <button class="btn secondary small" onclick="addWater(200)">+ 200 ml</button>
+          <button class="btn secondary small" onclick="addWater(250)">+ 250 ml</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong>Checklist Harian</strong>
+          <span id="dash-check-count" class="pill">0/9</span>
+        </div>
+        <div id="checklist-box"></div>
+      </div>
+
+      <div class="card">
+        <strong>Jadwal Aktivitas Hari Ini</strong>
+        <div id="dash-schedule" style="font-size:13px;margin-top:8px;line-height:1.7;"></div>
+      </div>
+    </section>
+
+    <!-- PROGRAM (DIET & OLAHRAGA 30 HARI) -->
+    <section id="tab-program" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong>Pilih Hari Program (1–30)</strong>
+          <select id="day-selector" style="width:auto;margin:0;" onchange="selectDay(Number(this.value))"></select>
+        </div>
+        <h3 id="prog-title" style="margin:10px 0 4px;"></h3>
+        <div id="prog-schedule" style="font-size:13px;color:var(--muted);"></div>
+      </div>
+
+      <div class="card">
+        <strong>Menu Makanan Sehat & Terjangkau</strong>
+        <div id="meals-box" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>Latihan Olahraga Pemula</strong>
+          <span class="pill" id="workout-level">Mudah</span>
+        </div>
+        <div id="workout-box" style="margin-top:10px;"></div>
+
+        <div class="card" style="background:var(--cream);margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;">
+            <strong id="timer-exercise-name">Siap Latihan</strong>
+            <span id="timer-display" style="font-size:20px;font-weight:700;color:var(--sage-dark);">00:45</span>
+          </div>
+          <div style="font-size:13px;margin:6px 0;">Repetisi: <strong id="rep-count">0</strong></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="btn small" onclick="startTimer()">Mulai</button>
+            <button class="btn secondary small" onclick="pauseTimer()">Jeda</button>
+            <button class="btn secondary small" onclick="resumeTimer()">Lanjutkan</button>
+            <button class="btn outline small" onclick="resetTimer()">Ulangi</button>
+            <button class="btn secondary small" onclick="addRep()">+1 Rep</button>
+            <button class="btn small" onclick="finishWorkout()">Selesai</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERKEMBANGAN & EVALUASI -->
+    <section id="tab-progress" class="hidden">
+      <div class="card">
+        <strong>Catat Berat Badan</strong>
+        <div class="grid-2">
+          <input id="weight-input" type="number" step="0.1" placeholder="Contoh: 64.5" />
+          <input id="weight-date" type="date" />
+        </div>
+        <button class="btn small" onclick="saveWeight()">Simpan Berat Badan</button>
+        <div id="weight-summary" style="font-size:13px;margin-top:10px;line-height:1.6;"></div>
+        <canvas id="weight-chart" height="150" style="width:100%;margin-top:8px;"></canvas>
+      </div>
+
+      <div class="card">
+        <strong>Evaluasi Mingguan Otomatis</strong>
+        <div id="weekly-eval" style="font-size:13px;line-height:1.6;margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <strong>Penghargaan Digital</strong>
+        <div class="grid-3" style="margin-top:8px;">
+          <div id="badge-7" class="badge">7 Hari Konsisten</div>
+          <div id="badge-14" class="badge">14 Hari Berprogres</div>
+          <div id="badge-30" class="badge">30 Hari Selesai</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Kalender & Riwayat Berat Badan</strong>
+        <div id="weight-history" style="font-size:13px;margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- PENGATURAN & ADMIN -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <strong>Profil & Target Pengguna</strong>
+        <label>Nama Lengkap</label><input id="prof-name" />
+        <div class="grid-2">
+          <div><label>Usia</label><input id="prof-age" type="number" /></div>
+          <div><label>Tinggi (cm)</label><input id="prof-height" type="number" /></div>
+        </div>
+        <div class="grid-3">
+          <div><label>Awal (kg)</label><input id="prof-start" type="number" step="0.1" /></div>
+          <div><label>Saat Ini (kg)</label><input id="prof-current" type="number" step="0.1" /></div>
+          <div><label>Target (kg)</label><input id="prof-target" type="number" step="0.1" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Target Air (ml)</label><input id="prof-water" type="number" step="100" /></div>
+          <div><label>Jam Bangun</label><input id="prof-wake" type="time" /></div>
+        </div>
+        <div id="bmi-info" class="pill" style="margin-bottom:10px;">BMI: -</div><br/>
+        <button class="btn small" onclick="saveProfile()">Simpan Profil</button>
+      </div>
+
+      <div class="card">
+        <strong>Pengingat & Notifikasi</strong>
+        <div id="reminders-box" style="margin-top:6px;"></div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:0;">Catatan: Notifikasi latar belakang penuh di HP membutuhkan izin browser/perangkat atau layanan push tambahan.</p>
+      </div>
+
+      <div id="admin-panel" class="card hidden">
+        <span class="pill">Panel Administrator</span>
+        <h3 style="margin:8px 0;">Kelola Undangan & Pengguna</h3>
+        <label>Email Pengguna Diundang</label>
+        <input id="invite-email" type="email" placeholder="peserta@email.com" />
+        <button class="btn small" onclick="addInvitation()">Simpan Undangan</button>
+        <div id="admin-users-list" style="margin-top:12px;font-size:13px;"></div>
+      </div>
+
+      <div class="card">
+        <strong>Keamanan & Sesi</strong>
+        <label>Kata Sandi Baru</label>
+        <input id="new-password" type="password" placeholder="Minimal 6 karakter" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn secondary small" onclick="updatePassword()">Ubah Kata Sandi</button>
+          <button class="btn outline small" onclick="openConfigModal()">Config Supabase</button>
+          <button class="btn outline small" onclick="handleLogout()">Keluar Akun</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CONFIG MODAL -->
+  <div id="config-modal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:60;">
+    <div class="card" style="width:100%;max-width:440px;margin:0;">
+      <strong>Koneksi Supabase (Anon / Publishable Key)</strong>
+      <label>Project URL</label><input id="cfg-url" placeholder="https://xxxx.supabase.co" />
+      <label>Anon / Publishable Key</label><input id="cfg-key" placeholder="sb_publishable_... atau eyJ..." />
+      <div style="display:flex;gap:8px;">
+        <button class="btn small" onclick="saveConfig()">Simpan</button>
+        <button class="btn secondary small" onclick="closeConfigModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Beranda</button>
+    <button class="nav-btn" data-tab="program" onclick="switchTab('program')">Program</button>
+    <button class="nav-btn" data-tab="progress" onclick="switchTab('progress')">Progres</button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">Akun</button>
+  </nav>
+
+  <script>
+    const CHECKLIST_ITEMS = [
+      ['woke_on_time', 'Sudah bangun sesuai jadwal'],
+      ['drank_morning_water', 'Sudah minum air setelah bangun'],
+      ['ate_breakfast', 'Sudah sarapan'],
+      ['ate_lunch', 'Sudah makan siang'],
+      ['ate_dinner', 'Sudah makan malam'],
+      ['did_workout', 'Sudah melakukan olahraga'],
+      ['met_water_target', 'Sudah memenuhi target air'],
+      ['no_unhealthy_skip', 'Tidak melewatkan waktu makan secara tidak sehat'],
+      ['slept_on_time', 'Sudah tidur sesuai jadwal']
+    ];
+
+    const QUOTES = [
+      'Konsistensi kecil setiap hari jauh lebih kuat daripada usaha ekstrem sesaat.',
+      'Tubuh Anda layak dirawat dengan sabar, penuh syukur, dan bertahap.',
+      'Perubahan berat badan yang lambat tetaplah kemajuan nyata.'
+    ];
+
+    const WORKOUT_POOL = [
+      { name: 'Jalan di Tempat', reps: '30-45 detik', level: 'Pemula', guide: 'Tegakkan bahu, ayunkan lengan alami, angkat lutut nyaman.' },
+      { name: 'Marching', reps: '12-15/sisi', level: 'Pemula', guide: 'Angkat lutut lebih tinggi sambil menjaga perut tetap aktif.' },
+      { name: 'Wall Push-Up', reps: '8-12x', level: 'Pemula', guide: 'Telapak tangan di dinding selebar bahu, tekuk siku perlahan.' },
+      { name: 'Chair Squat', reps: '8-12x', level: 'Pemula', guide: 'Dorong pinggul ke belakang menyentuh kursi lalu berdiri.' },
+      { name: 'Side Leg Raise', reps: '10/sisi', level: 'Pemula', guide: 'Berpegangan pada kursi, angkat kaki ke samping perlahan.' },
+      { name: 'Peregangan & Pemulihan', reps: '3-5 menit', level: 'Pemulihan', guide: 'Tarik napas dalam, regangkan leher, bahu, dan betis.' }
+    ];
+
+    let sb = null;
+    let currentUser = null;
+    let profile = null;
+    let activeDay = 1;
+    let waterLogs = [];
+    let weightLogs = [];
+    let checklist = {};
+    let timerSec = 45;
+    let timerInterval = null;
+    let repCount = 0;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.style.display = 'none', 2800);
+    }
+
+    function getConfig() {
+      return {
+        url: localStorage.getItem('utriva_sb_url') || '',
+        key: localStorage.getItem('utriva_sb_key') || ''
+      };
+    }
+
+    function initSupabase() {
+      const { url, key } = getConfig();
+      if (url && key && window.supabase) {
+        sb = window.supabase.createClient(url, key);
+      }
+    }
+
+    function openConfigModal() {
+      const { url, key } = getConfig();
+      document.getElementById('cfg-url').value = url;
+      document.getElementById('cfg-key').value = key;
+      document.getElementById('config-modal').classList.remove('hidden');
+    }
+    function closeConfigModal() { document.getElementById('config-modal').classList.add('hidden'); }
+    function saveConfig() {
+      localStorage.setItem('utriva_sb_url', document.getElementById('cfg-url').value.trim());
+      localStorage.setItem('utriva_sb_key', document.getElementById('cfg-key').value.trim());
+      initSupabase();
+      closeConfigModal();
+      toast('Koneksi Supabase disimpan');
+    }
+
+    function showAuth(mode) {
+      document.getElementById('view-splash').classList.add('hidden');
+      document.getElementById('view-auth').classList.remove('hidden');
+      switchAuth(mode || 'login');
+    }
+    function switchAuth(mode) {
+      document.getElementById('auth-login-box').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('auth-reset-box').classList.toggle('hidden', mode !== 'reset');
+      document.getElementById('auth-invite-box').classList.toggle('hidden', mode !== 'invite-info');
+    }
+
+    async function handleLogin() {
+      if (!sb) return openConfigModal();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return toast('Gagal login: ' + error.message);
+      currentUser = data.user;
+      await loadAppData();
+    }
+
+    async function handleResetPassword() {
+      if (!sb) return openConfigModal();
+      const email = document.getElementById('reset-email').value.trim();
+      const { error } = await sb.auth.resetPasswordForEmail(email);
+      if (error) return toast('Gagal kirim link: ' + error.message);
+      toast('Link pemulihan kata sandi dikirim ke email');
+    }
+
+    async function handleLogout() {
+      if (sb) await sb.auth.signOut();
+      currentUser = null;
+      document.getElementById('view-app').classList.add('hidden');
+      document.getElementById('bottom-nav').classList.add('hidden');
+      showAuth('login');
+    }
+
+    async function loadAppData() {
+      const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+      profile = prof || {
+        id: currentUser.id,
+        email: currentUser.email,
+        full_name: currentUser.email.split('@')[0],
+        role: 'user',
+        water_target_ml: 2000,
+        wake_time: '05:30'
+      };
+      if (profile.is_active === false) {
+        toast('Akun Anda sedang dinonaktifkan administrator');
+        return handleLogout();
+      }
+
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('weight-date').value = today;
+
+      const [wRes, waRes, cRes] = await Promise.all([
+        sb.from('weight_logs').select('*').eq('user_id', currentUser.id).order('log_date', { ascending: true }),
+        sb.from('water_logs').select('*').eq('user_id', currentUser.id).eq('log_date', today),
+        sb.from('daily_checklists').select('*').eq('user_id', currentUser.id).eq('day_number', activeDay).maybeSingle()
+      ]);
+
+      weightLogs = wRes.data || [];
+      waterLogs = waRes.data || [];
+      checklist = cRes.data || {};
+
+      document.getElementById('view-splash').classList.add('hidden');
+      document.getElementById('view-auth').classList.add('hidden');
+      document.getElementById('view-app').classList.remove('hidden');
+      document.getElementById('bottom-nav').classList.remove('hidden');
+
+      initDaySelector();
+      renderAll();
+      if (profile.role === 'admin') loadAdminUsers();
+    }
+
+    function initDaySelector() {
+      const sel = document.getElementById('day-selector');
+      sel.innerHTML = '';
+      for (let i = 1; i <= 30; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = 'Hari ' + i;
+        sel.appendChild(opt);
+      }
+      sel.value = activeDay;
+    }
+
+    function selectDay(day) {
+      activeDay = day;
+      renderProgram();
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'program', 'progress', 'settings'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      if (tab === 'progress') drawWeightChart();
+    }
+
+    function renderAll() {
+      const latestWeight = weightLogs.length ? Number(weightLogs[weightLogs.length - 1].weight_kg) : Number(profile.current_weight_kg || 0);
+      const startWeight = Number(profile.start_weight_kg || latestWeight || 0);
+      const targetWeight = Number(profile.target_weight_kg || 0);
+      const delta = (latestWeight && startWeight) ? (latestWeight - startWeight).toFixed(1) : '0.0';
+      const waterSum = waterLogs.reduce((a, b) => a + Number(b.amount_ml || 0), 0);
+      const waterTarget = Number(profile.water_target_ml || 2000);
+
+      document.getElementById('dash-greeting').textContent = 'Halo, ' + (profile.full_name || 'Sahabat UTRIVA');
+      document.getElementById('dash-role-pill').textContent = (profile.role || 'user').toUpperCase();
+      document.getElementById('dash-quote').textContent = QUOTES[(activeDay - 1) % QUOTES.length];
+      document.getElementById('dash-day').textContent = activeDay;
+      document.getElementById('dash-progress-bar').style.width = ((activeDay / 30) * 100) + '%';
+
+      document.getElementById('dash-weight').textContent = latestWeight ? latestWeight + ' kg' : '-';
+      document.getElementById('dash-target').textContent = targetWeight ? targetWeight + ' kg' : '-';
+      document.getElementById('dash-delta').textContent = (Number(delta) > 0 ? '+' : '') + delta + ' kg';
+
+      document.getElementById('dash-water-text').textContent = `${waterSum} / ${waterTarget} ml`;
+      document.getElementById('dash-water-bar').style.width = Math.min(100, (waterSum / waterTarget) * 100) + '%';
+
+      renderChecklist();
+      renderProgram();
+      renderProgress();
+      renderProfileForm();
+      renderReminders();
+      document.getElementById('admin-panel').classList.toggle('hidden', profile.role !== 'admin');
+    }
+
+    function renderChecklist() {
+      const box = document.getElementById('checklist-box');
+      box.innerHTML = '';
+      let done = 0;
+      CHECKLIST_ITEMS.forEach(([key, label]) => {
+        const checked = Boolean(checklist[key]);
+        if (checked) done++;
+        const row = document.createElement('label');
+        row.className = 'check-row';
+        row.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${key}', this.checked)" /><span>${label}</span>`;
+        box.appendChild(row);
+      });
+      document.getElementById('dash-check-count').textContent = `${done}/${CHECKLIST_ITEMS.length}`;
+    }
+
+    async function toggleCheck(key, val) {
+      checklist[key] = val;
+      renderChecklist();
+      const today = new Date().toISOString().slice(0, 10);
+      const payload = {
+        user_id: currentUser.id,
+        day_number: activeDay,
+        log_date: today,
+        ...checklist
+      };
+      delete payload.id;
+      const { error } = await sb.from('daily_checklists').upsert(payload, { onConflict: 'user_id,day_number' });
+      if (error) toast('Gagal menyimpan checklist');
+    }
+
+    async function addWater(amount) {
+      const today = new Date().toISOString().slice(0, 10);
+      const { data, error } = await sb.from('water_logs').insert({
+        user_id: currentUser.id,
+        log_date: today,
+        amount_ml: amount
+      }).select().single();
+      if (error) return toast('Gagal mencatat air');
+      waterLogs.push(data);
+      renderAll();
+      toast(`+${amount} ml tercatat`);
+    }
+
+    function renderProgram() {
+      const wake = profile.wake_time || '05:30';
+      const scheduleText = `Bangun ${wake} • Minum air • Sarapan 07:00 • Camilan 10:00 • Makan Siang 12:30 • Camilan Sore 16:00 • Makan Malam 18:30 • Olahraga 17:00 • Tidur 22:00`;
+      document.getElementById('prog-title').textContent = `Program Hari ke-${activeDay} (Bertahap & Ramah Anggaran)`;
+      document.getElementById('prog-schedule').textContent = scheduleText;
+      document.getElementById('dash-schedule').textContent = scheduleText;
+
+      const meals = [
+        { waktu: 'Sarapan', menu: 'Oatmeal pisang + telur rebus', porsi: '1 mangkuk', kal: '340 kkal', alt: 'Nasi merah sedikit + 1 telur dadar minim minyak' },
+        { waktu: 'Makan Siang', menu: 'Nasi hangat + ayam panggang + sayur bening bayam', porsi: '1 piring seimbang', kal: '480 kkal', alt: 'Tahu tempe kukus + tumis sawi' },
+        { waktu: 'Makan Malam', menu: 'Pepes ikan/tahu + lalapan timun & tomat', porsi: '1 porsi ringan', kal: '360 kkal', alt: 'Sup wortel kentang + telur rebus' }
+      ];
+      document.getElementById('meals-box').innerHTML = meals.map(m => `
+        <div class="check-row" style="display:block;">
+          <strong>${m.waktu}: ${m.menu}</strong>
+          <div style="font-size:12px;color:var(--muted);">Porsi: ${m.porsi} • Perkiraan: ${m.kal} • Alternatif hemat: ${m.alt}</div>
+        </div>
+      `).join('');
+
+      const ex = WORKOUT_POOL[(activeDay - 1) % WORKOUT_POOL.length];
+      document.getElementById('workout-level').textContent = ex.level;
+      document.getElementById('timer-exercise-name').textContent = ex.name;
+      document.getElementById('workout-box').innerHTML = `
+        <div><strong>${ex.name}</strong> (${ex.reps})</div>
+        <div style="font-size:13px;color:var(--muted);">${ex.guide}</div>
+      `;
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timerSec > 0) {
+          timerSec--;
+          updateTimerText();
+        } else {
+          clearInterval(timerInterval);
+          toast('Waktu latihan selesai!');
+        }
+      }, 1000);
+    }
+    function pauseTimer() { clearInterval(timerInterval); }
+    function resumeTimer() { startTimer(); }
+    function resetTimer() { clearInterval(timerInterval); timerSec = 45; repCount = 0; updateTimerText(); document.getElementById('rep-count').textContent = 0; }
+    function addRep() { repCount++; document.getElementById('rep-count').textContent = repCount; }
+    function finishWorkout() { clearInterval(timerInterval); toggleCheck('did_workout', true); toast('Olahraga ditandai selesai'); }
+    function updateTimerText() {
+      const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+      const s = String(timerSec % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+    }
+
+    async function saveWeight() {
+      const val = Number(document.getElementById('weight-input').value);
+      const date = document.getElementById('weight-date').value;
+      if (!val || !date) return toast('Isi berat dan tanggal');
+      const { error } = await sb.from('weight_logs').upsert({
+        user_id: currentUser.id, log_date: date, weight_kg: val
+      }, { onConflict: 'user_id,log_date' });
+      if (error) return toast('Gagal menyimpan berat');
+      await sb.from('profiles').update({ current_weight_kg: val }).eq('id', currentUser.id);
+      profile.current_weight_kg = val;
+      const wRes = await sb.from('weight_logs').select('*').eq('user_id', currentUser.id).order('log_date', { ascending: true });
+      weightLogs = wRes.data || [];
+      renderAll();
+      drawWeightChart();
+      toast('Berat badan tersimpan');
+    }
+
+    function renderProgress() {
+      const first = weightLogs.length ? Number(weightLogs[0].weight_kg) : Number(profile.start_weight_kg || 0);
+      const last = weightLogs.length ? Number(weightLogs[weightLogs.length - 1].weight_kg) : Number(profile.current_weight_kg || 0);
+      const target = Number(profile.target_weight_kg || last);
+      const diff = (last - first).toFixed(1);
+      document.getElementById('weight-summary').innerHTML = `
+        Awal: <strong>${first || '-'} kg</strong> • Terakhir: <strong>${last || '-'} kg</strong> • Target: <strong>${target || '-'} kg</strong><br/>
+        Perubahan tercatat: <strong>${diff} kg</strong> (fluktuasi normal, tetap semangat!)
+      `;
+      document.getElementById('weight-history').innerHTML = weightLogs.slice().reverse().map(w =>
+        `<div class="check-row"><span>${w.log_date}</span><strong>${w.weight_kg} kg</strong></div>`
+      ).join('') || 'Belum ada riwayat penimbangan.';
+
+      document.getElementById('weekly-eval').innerHTML = `
+        Evaluasi minggu ke-${Math.ceil(activeDay / 7)}: Fokus pada konsistensi tidur, minum air sesuai target, dan olahraga ringan tanpa memaksakan diri. Kenaikan sementara bukan kegagalan.
+      `;
+
+      document.getElementById('badge-7').classList.toggle('done', activeDay >= 7);
+      document.getElementById('badge-14').classList.toggle('done', activeDay >= 14);
+      document.getElementById('badge-30').classList.toggle('done', activeDay >= 30);
+    }
+
+    function drawWeightChart() {
+      const canvas = document.getElementById('weight-chart');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!weightLogs.length) return;
+      const vals = weightLogs.map(w => Number(w.weight_kg));
+      const min = Math.min(...vals) - 1;
+      const max = Math.max(...vals) + 1;
+      ctx.strokeStyle = '#5F7A61';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      vals.forEach((v, i) => {
+        const x = (i / Math.max(1, vals.length - 1)) * (canvas.width - 24) + 12;
+        const y = canvas.height - 16 - ((v - min) / Math.max(0.1, max - min)) * (canvas.height - 32);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    function renderProfileForm() {
+      document.getElementById('prof-name').value = profile.full_name || '';
+      document.getElementById('prof-age').value = profile.age || '';
+      document.getElementById('prof-height').value = profile.height_cm || '';
+      document.getElementById('prof-start').value = profile.start_weight_kg || '';
+      document.getElementById('prof-current').value = profile.current_weight_kg || '';
+      document.getElementById('prof-target').value = profile.target_weight_kg || '';
+      document.getElementById('prof-water').value = profile.water_target_ml || 2000;
+      document.getElementById('prof-wake').value = profile.wake_time || '05:30';
+      const h = Number(profile.height_cm || 0) / 100;
+      const w = Number(profile.current_weight_kg || 0);
+      const bmi = (h > 0 && w > 0) ? (w / (h * h)).toFixed(1) : '-';
+      document.getElementById('bmi-info').textContent = `BMI (info tambahan): ${bmi}`;
+    }
+
+    async function saveProfile() {
+      const updates = {
+        full_name: document.getElementById('prof-name').value.trim(),
+        age: Number(document.getElementById('prof-age').value) || null,
+        height_cm: Number(document.getElementById('prof-height').value) || null,
+        start_weight_kg: Number(document.getElementById('prof-start').value) || null,
+        current_weight_kg: Number(document.getElementById('prof-current').value) || null,
+        target_weight_kg: Number(document.getElementById('prof-target').value) || null,
+        water_target_ml: Number(document.getElementById('prof-water').value) || 2000,
+        wake_time: document.getElementById('prof-wake').value || '05:30',
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sb.from('profiles').update(updates).eq('id', currentUser.id);
+      if (error) return toast('Gagal menyimpan profil');
+      profile = { ...profile, ...updates };
+      renderAll();
+      toast('Profil diperbarui');
+    }
+
+    function renderReminders() {
+      const items = ['Minum air', 'Waktu makan', 'Jadwal olahraga', 'Waktu tidur', 'Penimbangan berat badan', 'Evaluasi mingguan'];
+      document.getElementById('reminders-box').innerHTML = items.map(i =>
+        `<label class="check-row"><input type="checkbox" checked /><span>${i}</span></label>`
+      ).join('');
+    }
+
+    async function updatePassword() {
+      const password = document.getElementById('new-password').value;
+      if (!password || password.length < 6) return toast('Minimal 6 karakter');
+      const { error } = await sb.auth.updateUser({ password });
+      if (error) return toast('Gagal ubah sandi');
+      document.getElementById('new-password').value = '';
+      toast('Kata sandi diperbarui');
+    }
+
+    async function addInvitation() {
+      const email = document.getElementById('invite-email').value.trim().toLowerCase();
+      if (!email) return toast('Masukkan email');
+      const { error } = await sb.from('invitations').upsert({ email, status: 'pending' }, { onConflict: 'email' });
+      if (error) return toast('Gagal menyimpan undangan');
+      document.getElementById('invite-email').value = '';
+      toast('Undangan dicatat (buat akunnya di Supabase Auth → Users)');
+      loadAdminUsers();
+    }
+
+    async function loadAdminUsers() {
+      const { data: users } = await sb.from('profiles').select('id,email,full_name,role,is_active');
+      const box = document.getElementById('admin-users-list');
+      box.innerHTML = (users || []).map(u => `
+        <div class="check-row" style="justify-content:space-between;">
+          <div>
+            <strong>${u.full_name || u.email}</strong><br/>
+            <span style="color:var(--muted);">${u.email} • ${u.role}</span>
+          </div>
+          <button class="btn secondary small" onclick="toggleUserActive('${u.id}', ${!u.is_active})">
+            ${u.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function toggleUserActive(id, nextState) {
+      const { error } = await sb.from('profiles').update({ is_active: nextState }).eq('id', id);
+      if (error) return toast('Gagal mengubah status');
+      loadAdminUsers();
+      toast('Status pengguna diperbarui');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+      initSupabase();
+      if (sb) {
+        const { data } = await sb.auth.getSession();
+        if (data?.session?.user) {
+          currentUser = data.session.user;
+          await loadAppData();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
